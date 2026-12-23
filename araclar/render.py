@@ -157,10 +157,14 @@ def work(job):
         pygame.image.save(image, f"{folder}/{i:04d}.png")
 
 
-def encode(folder, out, width, crf):
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", f"{folder}/%04d.png",
-                    "-vf", f"scale={width}:-2:flags=lanczos,format=yuv420p", "-c:v", "libx264", "-preset", "slow",
-                    "-crf", str(crf), "-maxrate", "4M", "-bufsize", "4M", "-movflags", "+faststart", "-an", str(out)], check=True)
+# Oluşmanın başındaki boş kareler: videoya alınmaz ki açılışta takılmış gibi durmasın.
+BOS_KARE = {"glowing_lilies": 24, "love_heart": 36, "kokina_bouquet": 0}
+
+
+def encode(folder, out, width, crf, ilk=0):
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-start_number", str(ilk), "-i", f"{folder}/%04d.png",
+                    "-vf", f"scale={width}:-2:flags=lanczos,format=yuv420p", "-c:v", "libx264", "-preset", "slower",
+                    "-crf", str(crf), "-maxrate", "2M", "-bufsize", "3M", "-movflags", "+faststart", "-an", str(out)], check=True)
 
 
 def render(name, base, part, workers):
@@ -172,7 +176,7 @@ def render(name, base, part, workers):
         pool.map(work, jobs, chunksize=1)
     out = ROOT / name.replace("_", "-")
     out.mkdir(exist_ok=True)
-    encode(folder, out / f"{part}.mp4", 720, 25)  # telefonda takılmadan insin diye 720p
+    encode(folder, out / f"{part}.mp4", 720, 28, BOS_KARE[name] if part == "giris" else 0)  # telefonda takılmadan insin diye 720p
     if part == "video":
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{folder}/0000.png", "-q:v", "4", str(out / "kapak.jpg")], check=True)
     print(name, part, f"{(out / f'{part}.mp4').stat().st_size / 1e6:.1f}MB")

@@ -25,3 +25,6 @@ a:focus-visible { outline: 2px solid var(--vurgu); outline-offset: -6px; }
 .sahne nav a:hover { opacity: 1; color: var(--vurgu); }
 #durum { grid-area: 1 / 1; place-self: center; color: #b9adb3; font-size: .95rem; animation: belir .3s .5s both; }
 @keyframes belir { from { opacity: 0; } }
+#durum[hidden], #baslat[hidden] { display: none; }
+#baslat { grid-area: 1 / 1; place-self: center; z-index: 1; min-height: 3rem; padding: .9rem 1.75rem; font: inherit; font-size: 1.1rem; color: var(--yazi); background: #000c; border: 1px solid var(--vurgu); border-radius: 999px; cursor: pointer; }
+#baslat:hover, #baslat:focus-visible { background: #3a2f35; }

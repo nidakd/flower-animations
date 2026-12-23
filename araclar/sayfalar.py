@@ -53,6 +53,7 @@ for k, ad, zemin in ANIMASYONLAR:
 <video id="dongu" data-src="{surum(ROOT / k / "video.mp4")}" muted loop playsinline aria-hidden="true"></video>
 <video id="giris" data-src="{surum(ROOT / k / "giris.mp4")}" muted playsinline aria-label="{ad} animasyonu"></video>
 <p id="durum" role="status">Yükleniyor</p>
+<button id="baslat" type="button" hidden>▶ Başlat</button>
 </div>
 <script src="../{surum(ROOT / "oynat.js")}"></script>
 </body>
