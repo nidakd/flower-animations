@@ -1,0 +1,25 @@
+* { box-sizing: border-box; margin: 0; }
+:root { color-scheme: dark; --yazi: #f4eef1; --vurgu: #ff9ccb; }
+html, body { height: 100%; background: #000; }
+body { color: var(--yazi); font-family: ui-monospace, Menlo, Consolas, "Courier New", monospace; -webkit-tap-highlight-color: transparent; }
+a { color: inherit; text-decoration: none; }
+a:focus-visible { outline: 2px solid var(--vurgu); outline-offset: -6px; }
+
+/* Ana sayfa: yalnızca üç şık */
+.secim { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 2rem 1.25rem; }
+.secim main { width: min(100%, 30rem); }
+.secim h1 { font-size: 1.05rem; font-weight: 400; color: #b9adb3; margin-bottom: 1.25rem; }
+.secim ol { list-style: none; padding: 0; counter-reset: sik; border-top: 1px solid #3a2f35; }
+.secim li { counter-increment: sik; border-bottom: 1px solid #3a2f35; }
+.secim li a { display: flex; gap: 1.25rem; padding: 1.5rem .25rem; font-size: clamp(1.3rem, 6vw, 1.75rem); transition: color .2s, padding-left .2s; }
+.secim li a::before { content: counter(sik, upper-alpha); color: var(--vurgu); }
+.secim li a:hover, .secim li a:focus-visible { color: var(--vurgu); padding-left: .75rem; }
+
+/* Tek animasyon sayfası */
+.sahne { height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--zemin, #000); }
+.kat { display: grid; min-height: 0; }
+.kat video { grid-area: 1 / 1; min-height: 0; }
+.sahne video { width: 100%; height: 100%; object-fit: contain; display: block; }
+.sahne nav { padding: max(.25rem, env(safe-area-inset-top)) .5rem 0; }
+.sahne nav a { display: inline-block; padding: .85rem .75rem; font-size: .95rem; opacity: .8; }
+.sahne nav a:hover { opacity: 1; color: var(--vurgu); }
