@@ -159,8 +159,8 @@ def work(job):
 
 def encode(folder, out, width, crf):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", f"{folder}/%04d.png",
-                    "-vf", f"scale={width}:-2:flags=lanczos,format=yuv420p", "-c:v", "libx264", "-preset", "medium",
-                    "-crf", str(crf), "-movflags", "+faststart", "-an", str(out)], check=True)
+                    "-vf", f"scale={width}:-2:flags=lanczos,format=yuv420p", "-c:v", "libx264", "-preset", "slow",
+                    "-crf", str(crf), "-maxrate", "4M", "-bufsize", "4M", "-movflags", "+faststart", "-an", str(out)], check=True)
 
 
 def render(name, base, part, workers):
@@ -172,7 +172,7 @@ def render(name, base, part, workers):
         pool.map(work, jobs, chunksize=1)
     out = ROOT / name.replace("_", "-")
     out.mkdir(exist_ok=True)
-    encode(folder, out / f"{part}.mp4", 1080, 25)
+    encode(folder, out / f"{part}.mp4", 720, 25)  # telefonda takılmadan insin diye 720p
     if part == "video":
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{folder}/0000.png", "-q:v", "4", str(out / "kapak.jpg")], check=True)
     print(name, part, f"{(out / f'{part}.mp4').stat().st_size / 1e6:.1f}MB")

@@ -1,7 +1,15 @@
 """Ana sayfayı ve animasyon sayfalarını üretir. Yeni animasyon için listeye bir satır ekleyin."""
+from hashlib import md5
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def surum(yol):
+    """Dosya değişince adresi de değişsin ki tarayıcı eski sürümü göstermesin."""
+    return f"{yol.name}?v={md5(yol.read_bytes()).hexdigest()[:8]}"
+
+
 # klasör, görünen ad, zemin rengi
 ANIMASYONLAR = (
     ("glowing-lilies", "Glowing Lilies", "#040203"),
@@ -23,12 +31,12 @@ BAS = """<!DOCTYPE html>
 <meta property="og:type" content="website">
 <meta property="og:url" content="{site}{yol}">
 {resim}<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
-<link rel="stylesheet" href="{kok}stil.css">
+<link rel="stylesheet" href="{kok}{stil}">
 </head>
 """
 secenekler = "\n".join(f'<li><a href="{k}/">{ad}</a></li>' for k, ad, _ in ANIMASYONLAR)
 # Ana sayfada ve link önizlemesinde bilerek görsel yok: animasyon seçince görünür.
-(ROOT / "index.html").write_text(BAS.format(baslik="Bir çiçek seç", kok="", site=SITE, aciklama=ACIKLAMA, yol="", resim="") + f"""<body class="secim">
+(ROOT / "index.html").write_text(BAS.format(stil=surum(ROOT / "stil.css"), baslik="Bir çiçek seç", kok="", site=SITE, aciklama=ACIKLAMA, yol="", resim="") + f"""<body class="secim">
 <main>
 <h1>Bir çiçek seç</h1>
 <ol>
@@ -39,13 +47,14 @@ secenekler = "\n".join(f'<li><a href="{k}/">{ad}</a></li>' for k, ad, _ in ANIMA
 </html>
 """, encoding="utf-8")
 for k, ad, zemin in ANIMASYONLAR:
-    (ROOT / k / "index.html").write_text(BAS.format(baslik=ad, kok="../", site=SITE, aciklama=ACIKLAMA, yol=f"{k}/", resim=f'<meta property="og:image" content="{SITE}{k}/kapak.jpg">\n<meta name="twitter:card" content="summary_large_image">\n') + f"""<body class="sahne" style="--zemin:{zemin}">
+    (ROOT / k / "index.html").write_text(BAS.format(stil=surum(ROOT / "stil.css"), baslik=ad, kok="../", site=SITE, aciklama=ACIKLAMA, yol=f"{k}/", resim=f'<meta property="og:image" content="{SITE}{k}/kapak.jpg">\n<meta name="twitter:card" content="summary_large_image">\n') + f"""<body class="sahne" style="--zemin:{zemin}">
 <nav><a href="../">← Tüm çiçekler</a></nav>
 <div class="kat">
-<video id="dongu" src="video.mp4" muted loop playsinline preload="auto" aria-hidden="true"></video>
-<video id="giris" src="giris.mp4" autoplay muted playsinline preload="auto" aria-label="{ad} animasyonu"></video>
+<video id="dongu" data-src="{surum(ROOT / k / "video.mp4")}" muted loop playsinline aria-hidden="true"></video>
+<video id="giris" data-src="{surum(ROOT / k / "giris.mp4")}" muted playsinline aria-label="{ad} animasyonu"></video>
+<p id="durum" role="status">Yükleniyor</p>
 </div>
-<script src="../oynat.js"></script>
+<script src="../{surum(ROOT / "oynat.js")}"></script>
 </body>
 </html>
 """, encoding="utf-8")
